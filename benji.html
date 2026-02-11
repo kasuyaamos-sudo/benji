@@ -1,0 +1,156 @@
+const config = {
+  valentineName: "My Little Zummy 🖤",
+  pageTitle: "My little cute Zummy, will you be My Valentine? 💝",
+
+  floatingEmojis: {
+    hearts: ['❤️','💖','💝','💗','💓'],
+    bears: ['🧸','🐻']
+  },
+
+  questions: {
+    first: {
+      text: "Am I the love of your life?",
+      yesBtn: "You are",
+      noBtn: "Naaaaaaah",
+      secretAnswer: "SHISHEMEEEEEEE! ❤️"
+    },
+    second: {
+      text: "How much do you love me?",
+    },
+    third: {
+      text: "Will you be my Valentine? 🖤",
+      yesBtn: "Shisemeeeeee!",
+      noBtn: "Naaaaaaah"
+    }
+  },
+
+  loveMessages: {
+    extreme: "Damn 😭 that’s crazy love 🚀💝",
+    high: "Yeeeeaaahhhh let’s gooooo 🚀",
+    normal: "Baby 🥰"
+  },
+
+  celebration: {
+    title: "Shishemeeeeeee!! 🖤",
+    message: "I’m the luckiest guy alive...",
+    emojis: "🎁💖🤗💝💋❤️💕"
+  },
+
+  music: {
+    enabled: true,
+    musicUrl: "https://res.cloudinary.com/dxgkhr8ke/video/upload/v1770837885/In_Your_Way_xlvii3.mp3",
+    volume: 0.5
+  }
+};
+
+document.title = config.pageTitle;
+
+const questionEl = document.getElementById("question");
+const buttonsEl = document.getElementById("buttons");
+const loveMeterContainer = document.getElementById("loveMeterContainer");
+const loveMeter = document.getElementById("loveMeter");
+const loveText = document.getElementById("loveText");
+const nextBtn = document.getElementById("nextBtn");
+const bgMusic = document.getElementById("bgMusic");
+const musicToggle = document.getElementById("musicToggle");
+
+let stage = 1;
+
+function showFirst() {
+  questionEl.textContent = config.questions.first.text;
+  buttonsEl.innerHTML = `
+    <button id="yes1">${config.questions.first.yesBtn}</button>
+    <button id="no1">${config.questions.first.noBtn}</button>
+  `;
+
+  document.getElementById("yes1").onclick = () => {
+    alert(config.questions.first.secretAnswer);
+    showSecond();
+  };
+
+  const noBtn = document.getElementById("no1");
+  noBtn.onmouseover = () => {
+    noBtn.style.position = "absolute";
+    noBtn.style.top = Math.random()*80 + "%";
+    noBtn.style.left = Math.random()*80 + "%";
+  };
+}
+
+function showSecond() {
+  stage = 2;
+  questionEl.textContent = config.questions.second.text;
+  buttonsEl.innerHTML = "";
+  loveMeterContainer.classList.remove("hidden");
+}
+
+loveMeter.oninput = () => {
+  let value = loveMeter.value;
+  if (value > 5000) {
+    loveText.textContent = config.loveMessages.extreme;
+  } else if (value > 1000) {
+    loveText.textContent = config.loveMessages.high;
+  } else {
+    loveText.textContent = config.loveMessages.normal;
+  }
+};
+
+nextBtn.onclick = () => {
+  showThird();
+};
+
+function showThird() {
+  stage = 3;
+  loveMeterContainer.classList.add("hidden");
+  questionEl.textContent = config.questions.third.text;
+  buttonsEl.innerHTML = `
+    <button id="yes3">${config.questions.third.yesBtn}</button>
+    <button id="no3">${config.questions.third.noBtn}</button>
+  `;
+
+  document.getElementById("yes3").onclick = showCelebration;
+
+  const noBtn = document.getElementById("no3");
+  noBtn.onmouseover = () => {
+    noBtn.style.position = "absolute";
+    noBtn.style.top = Math.random()*80 + "%";
+    noBtn.style.left = Math.random()*80 + "%";
+  };
+}
+
+function showCelebration() {
+  questionEl.textContent = config.celebration.title;
+  buttonsEl.innerHTML = `<p>${config.celebration.message}</p>
+  <h2>${config.celebration.emojis}</h2>`;
+}
+
+function createFloating() {
+  const container = document.querySelector(".floating-container");
+  setInterval(() => {
+    const el = document.createElement("div");
+    el.className = "floating";
+    const emojis = [...config.floatingEmojis.hearts, ...config.floatingEmojis.bears];
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + "vw";
+    el.style.animationDuration = (10 + Math.random()*10) + "s";
+    container.appendChild(el);
+
+    setTimeout(() => el.remove(), 20000);
+  }, 500);
+}
+
+if (config.music.enabled) {
+  bgMusic.src = config.music.musicUrl;
+  bgMusic.volume = config.music.volume;
+  musicToggle.onclick = () => {
+    if (bgMusic.paused) {
+      bgMusic.play();
+      musicToggle.textContent = "🔇 no going back";
+    } else {
+      bgMusic.pause();
+      musicToggle.textContent = "🎵 press me babygirl";
+    }
+  };
+}
+
+createFloating();
+showFirst();
